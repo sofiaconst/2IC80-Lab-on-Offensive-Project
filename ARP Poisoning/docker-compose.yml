@@ -1,0 +1,50 @@
+# Isolated 3-node lab for testing poison.py safely.
+# All three containers share one L2 bridge; `internal: true` seals this bridge
+# off from the host and the internet, so forged ARP replies can only ever reach
+# the other containers here.
+services:
+  attacker:
+    build: .
+    container_name: arp-attacker
+    # Raw-socket caps let Scapy forge/send frames without --privileged.
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lab:
+        ipv4_address: 10.10.10.2
+    # Keep stdin/tty so you can also run it interactively if you want.
+    stdin_open: true
+    tty: true
+
+  victim:
+    build: .
+    container_name: arp-victim
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lab:
+        ipv4_address: 10.10.10.3
+    stdin_open: true
+    tty: true
+
+  gateway:
+    build: .
+    container_name: arp-gateway
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lab:
+        ipv4_address: 10.10.10.4
+    stdin_open: true
+    tty: true
+
+networks:
+  lab:
+    driver: bridge
+    internal: true # no route out to the host's real network / internet
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
