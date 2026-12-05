@@ -6,12 +6,14 @@ FROM python:3.12-slim
 #   net-tools       -> `arp -a` (inspect the ARP cache)
 #   tcpdump         -> watch traffic before/after poisoning
 #   iputils-ping    -> generate traffic between victim and gateway
+#   curl            -> victim fetches the gateway's HTTP endpoint
 # libpcap is what Scapy uses to send/receive raw frames.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         iproute2 \
         net-tools \
         tcpdump \
         iputils-ping \
+        curl \
         libpcap0.8 \
     && rm -rf /var/lib/apt/lists/*
 
