@@ -1,7 +1,11 @@
-# Generated experimental records
-records/*
-!records/.gitkeep
+# Generated laboratory records
+loot/*
+!loot/.gitkeep
 
 # Python environment
 .venv/
 __pycache__/
+*.pyc
+
+# Test artifacts
+.pytest_cache/
