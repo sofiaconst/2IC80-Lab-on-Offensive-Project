@@ -29,6 +29,9 @@ services:
     stdin_open: true
     tty: true
 
+    volumes:
+      - ./loot:/data/loot
+
   # the target whose traffic we intercept
   victim:
     build: .

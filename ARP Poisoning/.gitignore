@@ -1,0 +1,7 @@
+# Generated experimental records
+records/*
+!records/.gitkeep
+
+# Python environment
+.venv/
+__pycache__/
