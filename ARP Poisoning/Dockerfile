@@ -24,6 +24,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Ship the attack script into the image.
 COPY poison.py .
+COPY client.py .
 
 # No default action: each container is kept alive by compose so we can
 # exec into it and drive the lab by hand.
