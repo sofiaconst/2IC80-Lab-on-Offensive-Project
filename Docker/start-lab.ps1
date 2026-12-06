@@ -18,7 +18,7 @@ $devices = @(
         Container = "arp-gateway"
         Name = "GATEWAY"
         IP = "10.10.10.4"
-        Role = "HTTP Server"
+        Role = "HTTP Server"    
         Color = "Green"
     },
     @{
@@ -34,6 +34,13 @@ $devices = @(
         IP = "10.10.10.2"
         Role = "ARP Poisoning"
         Color = "Red"
+    }
+    @{
+        Container = "dns-resolver"
+        Name = "DNS_RESOLVER"
+        IP = "10.10.10.5"
+        Role = "Recursive DNS Server"
+        Color = "Yellow"
     }
 )
 
@@ -63,3 +70,4 @@ docker exec -it $($device.Container) bash
 }
 
 Write-Host "Lab environment ready." -ForegroundColor Green
+

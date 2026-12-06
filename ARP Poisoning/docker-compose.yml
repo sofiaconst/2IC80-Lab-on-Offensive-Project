@@ -1,4 +1,4 @@
-# three-machine lab for running poison.py safely:
+ # three-machine lab for running poison.py safely:
 # all three containers share one private network; `internal: true` cuts that
 # network off from host's computer and internet, so the forged arp replies
 # can only ever reach the other containers in here

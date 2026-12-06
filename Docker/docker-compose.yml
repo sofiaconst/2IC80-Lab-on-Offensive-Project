@@ -1,0 +1,134 @@
+# three-machine lab for running poison.py safely:
+# all three containers share one private network; `internal: true` cuts that
+# network off from host's computer and internet, so the forged arp replies
+# can only ever reach the other containers in here
+services:
+  # the machine that runs the attack
+  attacker:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: arp-attacker
+    hostname: arp-attacker
+    # these two capabilities let scapy build and send raw network frames
+    # (forged arp replies) without having to run the container as root
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    # network settings applied when the container starts:
+    #   ip_forward=1     -> pass victim <-> gateway packets along, so their
+    #                   conversation still works and nobody notices us (the attacker)
+    #   send_redirects=0 -> stay quiet: a redirect would tell the victim to
+    #                       talk to the gateway directly and undo the attack.
+    #   accept_local=1   -> allow the container to receive packets destined for its own IP
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.send_redirects=0
+    networks:
+      lab:
+        ipv4_address: 10.10.10.2
+    # keep a terminal attached so you can `docker exec` in and drive it by hand
+    stdin_open: true
+    tty: true
+
+    volumes:
+      - "../ARP Poisoning/loot:/data/loot"
+
+  # the target whose traffic we intercept
+  victim:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: arp-victim
+    hostname: arp-victim
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lab:
+        ipv4_address: 10.10.10.3
+    dns:
+      - 10.10.10.5
+    stdin_open: true
+    tty: true
+
+  # the web server the victim talks to (container gateway)
+  # This can forward IPv4 packets between its two networks
+  gateway:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: arp-gateway
+    hostname: arp-gateway
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lab:
+        ipv4_address: 10.10.10.4
+      external:
+        ipv4_address: 10.10.11.4
+    stdin_open: true
+    tty: true
+    sysctls:
+      net.ipv4.ip_forward: "1"
+
+  # The DNS server the subnet uses to resolve domains
+  dns-resolver:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: dns-resolver
+    hostname: dns-resolver
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      lab:
+        ipv4_address: 10.10.10.5
+    stdin_open: true
+    tty: true
+    # On startup, set the DNS servers routing table, and start the unbound DNS service based on the configuration file
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        ip route replace 10.10.11.0/24 via 10.10.10.4
+        exec /usr/sbin/unbound -d -c /DNS/resolver.conf
+
+  # The DNS server the subnet uses to resolve domains
+  dns-external:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: dns-external
+    hostname: dns-external
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      external:
+        ipv4_address: 10.10.11.5
+    stdin_open: true
+    tty: true
+    # On startup, set the DNS servers routing table, and start the unbound DNS service based on the configuration file
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        ip route replace 10.10.10.0/24 via 10.10.11.4
+        exec /usr/sbin/unbound -d -c /DNS/upstream.conf
+
+networks:
+  lab:
+    driver: bridge
+    # internal: true # no route out to the host's real network / internet
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+  external:
+    driver: bridge
+    # internal: true # no route out to the host's real network / internet
+    ipam:
+      config:
+        - subnet: 10.10.11.0/24
