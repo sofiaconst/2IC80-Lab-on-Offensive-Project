@@ -1,6 +1,6 @@
-# Generated laboratory records
-#loot/*
-#!loot/.gitkeep
+# Generated laboratory results
+/results/*
+!/results/.gitkeep
 
 # Python environments
 .venv/

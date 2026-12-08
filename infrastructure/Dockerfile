@@ -29,13 +29,10 @@ WORKDIR /app
 COPY infrastructure/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Ship the attack script into the image.
-# COPY ["ARP Poisoning/*.py", "/app/"]
-# COPY ["ARP Poisoning/*.py", "/app/"]
-# COPY ["ARP Poisoning/arp_poisoning*.py", "/app/"]
-# COPY ["ARP Poisoning/simulation*.py", "/app/"]
 # Include the shared client/server simulation.
 COPY simulation/ ./simulation/
+
+COPY tools/ ./tools/
 COPY ["DNS Spoofing/*.py", "/app/"]
 COPY ["SSL Stripping/*.py", "/app/"]
 

@@ -38,7 +38,7 @@ services:
     tty: true
 
     volumes:
-      - "../ARP Poisoning/loot:/data/loot"
+      - "../results/arp_poisoning:/data/loot"
 
   # the target whose traffic we intercept
   victim:
