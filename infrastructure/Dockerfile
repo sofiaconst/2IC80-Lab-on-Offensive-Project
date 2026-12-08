@@ -36,7 +36,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # COPY ["ARP Poisoning/simulation*.py", "/app/"]
 # Include the shared client/server simulation.
 COPY simulation/ ./simulation/
-COPY ["../DNS Spoofing/*.py", "/app/"]
+COPY ["DNS Spoofing/*.py", "/app/"]
 COPY ["SSL Stripping/*.py", "/app/"]
 
 # No default action: each container is kept alive by compose so we can

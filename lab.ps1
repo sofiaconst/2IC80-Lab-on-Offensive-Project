@@ -45,21 +45,20 @@ docker exec -it $Container $Program
 }
 
 
-function Start-Server {
-    Open-DeviceTerminal `
-        -Container "gateway" `
-        -Name "GATEWAY" `
-        -Color "Green" `
-        -Program "python3 -u /app/simulation/server.py"
-}
-
-
 function Start-Client {
     Open-DeviceTerminal `
         -Container "victim" `
         -Name "VICTIM" `
         -Color "Cyan" `
-        -Program "python3 -u /app/simulation/client.py"
+        -Program "bash --rcfile /app/simulation/client.sh -i"
+}
+
+function Start-Server {
+    Open-DeviceTerminal `
+        -Container "gateway" `
+        -Name "GATEWAY" `
+        -Color "Green" `
+        -Program "bash --rcfile /app/simulation/server.sh -i"
 }
 
 

@@ -7,6 +7,7 @@
 # The gateway connects the two networks.
 # Application workloads are managed independently
 # from the infrastructure lifecycle.
+name: locs
 services:
   # the machine that runs the attack
   attacker:
