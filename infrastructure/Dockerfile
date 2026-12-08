@@ -20,12 +20,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Create the DNS configuration files in /DNS
-COPY ["DNS Spoofing/resolver.conf", "/DNS/resolver.conf"]
-COPY ["DNS Spoofing/upstream.conf", "/DNS/upstream.conf"]
+# Configure the simulated DNS services.
+COPY infrastructure/dns/resolver.conf /DNS/resolver.conf
+COPY infrastructure/dns/upstream.conf /DNS/upstream.conf
 
 WORKDIR /app
 
-COPY Docker/requirements.txt .
+COPY infrastructure/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Ship the attack script into the image.
@@ -33,7 +34,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # COPY ["ARP Poisoning/*.py", "/app/"]
 # COPY ["ARP Poisoning/arp_poisoning*.py", "/app/"]
 # COPY ["ARP Poisoning/simulation*.py", "/app/"]
-COPY ["DNS Spoofing/*.py", "/app/"]
+# Include the shared client/server simulation.
+COPY simulation/ ./simulation/
+COPY ["../DNS Spoofing/*.py", "/app/"]
 COPY ["SSL Stripping/*.py", "/app/"]
 
 # No default action: each container is kept alive by compose so we can

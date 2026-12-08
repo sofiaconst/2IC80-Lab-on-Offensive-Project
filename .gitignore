@@ -1,9 +1,11 @@
 # Generated laboratory records
-loot/*
-!loot/.gitkeep
+#loot/*
+#!loot/.gitkeep
 
-# Python environment
+# Python environments
 .venv/
+
+# Python generated files
 __pycache__/
 *.pyc
 

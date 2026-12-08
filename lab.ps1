@@ -4,12 +4,13 @@ param(
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
-
+$ComposeFile = Join-Path $PSScriptRoot `
+    "infrastructure/docker-compose.yml"
 
 function Build-Lab {
     Write-Host "Building lab environment..." -ForegroundColor Cyan
 
-    docker compose up -d --build --force-recreate
+    docker compose -f $ComposeFile up -d --build --force-recreate
 
     if ($LASTEXITCODE -ne 0) {
         throw "Docker startup failed."
@@ -46,19 +47,19 @@ docker exec -it $Container $Program
 
 function Start-Server {
     Open-DeviceTerminal `
-        -Container "arp-gateway" `
+        -Container "gateway" `
         -Name "GATEWAY" `
         -Color "Green" `
-        -Program "python3 -u /app/server.py"
+        -Program "python3 -u /app/simulation/server.py"
 }
 
 
 function Start-Client {
     Open-DeviceTerminal `
-        -Container "arp-victim" `
+        -Container "victim" `
         -Name "VICTIM" `
         -Color "Cyan" `
-        -Program "python3 -u /app/client.py"
+        -Program "python3 -u /app/simulation/client.py"
 }
 
 
@@ -89,9 +90,9 @@ switch ($Action) {
     }
 
     "terminals" {
-        Open-DeviceTerminal "arp-gateway" "GATEWAY" "Green"
-        Open-DeviceTerminal "arp-victim" "VICTIM" "Cyan"
-        Open-DeviceTerminal "arp-attacker" "ATTACKER" "Red"
+        Open-DeviceTerminal "gateway" "GATEWAY" "Green"
+        Open-DeviceTerminal "victim" "VICTIM" "Cyan"
+        Open-DeviceTerminal "attacker" "ATTACKER" "Red"
     }
 
     "server" {
@@ -109,11 +110,11 @@ switch ($Action) {
     }
 
     "status" {
-        docker compose ps
+        docker compose -f $ComposeFile ps
     }
 
     "down" {
-        docker compose down
+        docker compose -f $ComposeFile down
     }
 
     "help" {

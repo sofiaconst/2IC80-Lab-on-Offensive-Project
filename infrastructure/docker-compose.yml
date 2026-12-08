@@ -1,15 +1,20 @@
-# three-machine lab for running poison.py safely:
-# all three containers share one private network; `internal: true` cuts that
-# network off from host's computer and internet, so the forged arp replies
-# can only ever reach the other containers in here
+# Universal isolated laboratory topology for the
+# 2IC80 Lab on Offensive Computer Security project.
+#
+# The environment contains five devices distributed
+# across two simulated networks.
+#
+# The gateway connects the two networks.
+# Application workloads are managed independently
+# from the infrastructure lifecycle.
 services:
   # the machine that runs the attack
   attacker:
     build:
       context: ..
-      dockerfile: Docker/Dockerfile
-    container_name: arp-attacker
-    hostname: arp-attacker
+      dockerfile: infrastructure/Dockerfile
+    container_name: attacker
+    hostname: attacker
     # these two capabilities let scapy build and send raw network frames
     # (forged arp replies) without having to run the container as root
     cap_add:
@@ -38,9 +43,9 @@ services:
   victim:
     build:
       context: ..
-      dockerfile: Docker/Dockerfile
-    container_name: arp-victim
-    hostname: arp-victim
+      dockerfile: infrastructure/Dockerfile
+    container_name: victim
+    hostname: victim
     cap_add:
       - NET_ADMIN
       - NET_RAW
@@ -57,9 +62,9 @@ services:
   gateway:
     build:
       context: ..
-      dockerfile: Docker/Dockerfile
-    container_name: arp-gateway
-    hostname: arp-gateway
+      dockerfile: infrastructure/Dockerfile
+    container_name: gateway
+    hostname: gateway
     cap_add:
       - NET_ADMIN
       - NET_RAW
@@ -77,7 +82,7 @@ services:
   dns-resolver:
     build:
       context: ..
-      dockerfile: Docker/Dockerfile
+      dockerfile: infrastructure/Dockerfile
     container_name: dns-resolver
     hostname: dns-resolver
     cap_add:
@@ -100,7 +105,7 @@ services:
   dns-external:
     build:
       context: ..
-      dockerfile: Docker/Dockerfile
+      dockerfile: infrastructure/Dockerfile
     container_name: dns-external
     hostname: dns-external
     cap_add:
