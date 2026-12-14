@@ -59,13 +59,6 @@ We then added two configuration files, one for each server, which are used to ru
 To do DNS spoofing, you will likely need these commands:
 
 
-
-Stop the attacker from packet forwarding (run from the arp-attacker shell):
-
-docker exec arp-attacker sysctl -w net.ipv4.ip\_forward=0
-
-
-
 Clear the cache on the DNS resolver (specifically, the cache of domains ending in .lab.test) (run from the dns-resolver shell):
 
 unbound-control -c /DNS/unbound.conf flush\_zone lab.test.
@@ -81,6 +74,63 @@ getent ahostsv4 dns-retest.lab.test.
 DNS notes:
 
 The only domains that work are those ending in .lab.test.
+
+
+
+## Launching the lab
+
+To stop the attacker from forwarding, we turn it off using the ATTACKER_IP_FORWARD variable before starting compose.
+
+From the Docker directory, execute these commands:
+
+```powershell
+$env:ATTACKER_IP_FORWARD = "0"
+docker compose up -d --build --force-recreate
+```
+
+At startup, the Gateway does not have a neighbor entry for the Resolver. Generate traffic from the Gateway to the Resolver through a ping to seed that entry:
+
+```powershell
+docker exec arp-gateway ping -c 1 10.10.10.5
+```
+
+Use three separate terminals - one for each entity: the attacker, the server (hosted on the attacker), and the client.
+
+Attacker terminal:
+
+```powershell
+docker exec -it arp-attacker python3 /app/spoofing.py
+```
+
+Server terminal:
+
+```powershell
+docker exec -it arp-attacker python3 /app/server.py
+```
+
+Client terminal:
+
+```powershell
+docker exec dns-resolver unbound-control -c /DNS/resolver.conf flush_zone lab.test.
+docker exec -it arp-victim python3 /app/client.py
+```
+
+
+We should observe successful communication between the Client and the Server hosted on the attacker.
+
+Successful spoofing can also be observed through:
+
+```powershell
+docker exec arp-victim getent ahostsv4 website.lab.test
+```
+
+which should return the Attacker's IP address (10.10.10.2) instead of the Gateway's IP address (10.10.10.4), to which the Victim wanted to connect.
+
+To shut the lab donw, the processes can be stopped with CTRL + C and the containers removed through:
+
+```powershell
+docker compose down
+```
 
 
 

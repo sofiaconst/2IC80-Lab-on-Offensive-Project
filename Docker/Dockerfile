@@ -34,6 +34,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # COPY ["ARP Poisoning/arp_poisoning*.py", "/app/"]
 # COPY ["ARP Poisoning/simulation*.py", "/app/"]
 COPY ["DNS Spoofing/*.py", "/app/"]
+COPY ["DNS Spoofing/simulation/client.py", "/app/client.py"]
+COPY ["DNS Spoofing/simulation/server.py", "/app/server.py"]
+COPY ["ARP Poisoning/arp_poisoning/poisoner.py", "/app/arp_poisoner.py"]
 COPY ["SSL Stripping/*.py", "/app/"]
 
 # No default action: each container is kept alive by compose so we can
