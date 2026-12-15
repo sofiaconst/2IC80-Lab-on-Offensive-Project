@@ -1,0 +1,13 @@
+# Generated laboratory results
+/results/*
+!/results/.gitkeep
+
+# Python environments
+.venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Test artifacts
+.pytest_cache/
