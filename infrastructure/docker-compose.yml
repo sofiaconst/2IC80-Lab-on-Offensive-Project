@@ -39,6 +39,16 @@ services:
 
     volumes:
       - "../results/arp_poisoning:/data/loot"
+      - ssl-ca-public:/lab-ca:ro
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        ip route replace 10.10.11.0/24 via 10.10.10.4
+        while [ ! -s /lab-ca/root.crt ]; do sleep 1; done
+        cp /lab-ca/root.crt /usr/local/share/ca-certificates/ssl-lab-root.crt
+        update-ca-certificates
+        exec sleep infinity
 
   # the target whose traffic we intercept
   victim:
@@ -57,6 +67,17 @@ services:
       - 10.10.10.5
     stdin_open: true
     tty: true
+    volumes:
+      - ssl-ca-public:/lab-ca:ro
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        ip route replace 10.10.11.0/24 via 10.10.10.4
+        while [ ! -s /lab-ca/root.crt ]; do sleep 1; done
+        cp /lab-ca/root.crt /usr/local/share/ca-certificates/ssl-lab-root.crt
+        update-ca-certificates
+        exec sleep infinity
 
   # the web server the victim talks to (container gateway)
   # This can forward IPv4 packets between its two networks
@@ -124,6 +145,35 @@ services:
       - |
         ip route replace 10.10.10.0/24 via 10.10.11.4
         exec /usr/sbin/unbound -d -c /DNS/upstream.conf
+
+  # HTTPS target for the SSL-stripping attack.
+  ssl-server:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile
+    container_name: ssl-server
+    hostname: ssl-server
+    cap_add:
+      - NET_ADMIN
+    networks:
+      external:
+        ipv4_address: 10.10.11.6
+    stdin_open: true
+    tty: true
+    volumes:
+      - ssl-ca-private:/certs/ca
+      - ssl-ca-public:/lab-ca
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        ip route replace 10.10.10.0/24 via 10.10.11.4
+        /app/ssl/generate-certificate.sh ssl-server 10.10.11.6 /certs/ca /lab-ca
+        exec sleep infinity
+
+volumes:
+  ssl-ca-private:
+  ssl-ca-public:
 
 networks:
   lab:

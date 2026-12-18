@@ -15,6 +15,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         tcpdump \
         iputils-ping \
         curl \
+        openssl \
+        ca-certificates \
         libpcap0.8 \
         unbound \
     && rm -rf /var/lib/apt/lists/*
@@ -31,6 +33,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Include the shared client/server simulation.
 COPY simulation/ ./simulation/
+
+# SSL certificate generation
+COPY infrastructure/ssl/ /app/ssl/
+RUN chmod 755 /app/ssl/generate-certificate.sh
 
 COPY tools/ ./tools/
 COPY ["DNS Spoofing/*.py", "/app/"]
